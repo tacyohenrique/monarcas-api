@@ -1,6 +1,8 @@
 # Monarcas API
 
-Serviço de imagens do [MonarcasBot](https://github.com/Thz081/MonarcasBot). As duas rotas retornam PNGs de 600 × 400 pixels.
+**Português** · [English](README.en.md)
+
+Serviço de imagens do [MonarcasBot](https://github.com/tacyohenrique/MonarcasBot). As duas rotas retornam PNGs de 600 × 400 pixels.
 
 ## Execução local
 
