@@ -18,3 +18,5 @@ O perfil aceita nível, experiência e mana pelos parâmetros `nivel`, `xp`, `ma
 ## Vercel
 
 A Vercel encaminha as rotas de `/api/` para `api/index.js` conforme `vercel.json`. A importação exporta o aplicativo Express sem abrir uma porta. Ao atualizar os personagens, inclua os recursos em `api/assets/` e confira o teste de renderização antes do envio.
+
+[Trello público](https://trello.com/b/vBWJFeCv)
