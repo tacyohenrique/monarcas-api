@@ -20,6 +20,7 @@ const getImg = (nomeArquivo) => {
 // 🚀 OTIMIZAÇÃO 1: CACHE DE IMAGENS NA RAM (Impede a Vercel de fritar)
 const imageCache = new Map();
 async function getCachedImage(imgName) {
+    if (imgName === 'lordedosossos.png') imgName = 'lorde_ossos.png';
     if (imageCache.has(imgName)) return imageCache.get(imgName);
     
     let imgPath = getImg(imgName);
@@ -37,6 +38,15 @@ async function getCachedImage(imgName) {
 // ==========================================
 // 👤 ROTA 1: PERFIL (LAYOUT AJUSTADO)
 // ==========================================
+async function spriteClasse(classe) {
+    const nome = String(classe || 'campones').toLowerCase();
+    if (/^[a-z_]+$/.test(nome)) {
+        const sprite = await getCachedImage(nome + '.png');
+        if (sprite) return sprite;
+    }
+    return getCachedImage('campones.png');
+}
+
 app.get('/api/teste', async (req, res) => {
     try {
         const { nome, classe = 'guerreiro', nivel, xp, maxxp, hp, maxhp, mp, money, str, vit, dex, intel, pfp } = req.query;
@@ -94,7 +104,7 @@ app.get('/api/teste', async (req, res) => {
         }
         
         // Sprite Classe
-        let sp = await getCachedImage(`${(classe || 'campones').toLowerCase()}.png`) || await getCachedImage('campones.png');
+        const sp = await spriteClasse(classe);
         if (sp) { ctx.drawImage(sp, 420, 190, 150, 150); }
         else { ctx.fillStyle='#fff'; ctx.fillText("?", 480, 250); }
 
@@ -151,7 +161,7 @@ app.get('/api/batalha', async (req, res) => {
             }
         } else {
             // A. PLAYER
-            let spritePlayer = await getCachedImage(`${(classe || 'campones').toLowerCase()}.png`) || await getCachedImage('campones.png');
+            const spritePlayer = await spriteClasse(classe);
             if (spritePlayer) ctx.drawImage(spritePlayer, 50, 200, 150, 150);
 
             // B. PET
