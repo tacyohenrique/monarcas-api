@@ -64,7 +64,7 @@ Cards may be cached by the service. Use fictional examples, do not put personal 
 
 Vercel routes `/api/` requests to `api/index.js` according to [vercel.json](vercel.json). Importing the module exports the Express app without opening a port; `npm start` starts the local server only.
 
-The bot currently references `monarcas-api-x9yn.vercel.app` in profile and visual test commands, and `monarcas-api.vercel.app` in the battle and dungeon engine. When changing the deployment address, confirm which project the integration should use before updating consumers.
+The bot currently references `monarcas-api-x9yn.vercel.app` in profile and visual test commands, and `monarcas-api.vercel.app` in the battle and dungeon engine. The canonical address chosen by the maintainer is `https://monarcas-api.vercel.app`. The suffixed domain remains in use by legacy consumers until a validated migration; this documentation does not change the running configuration.
 
 [CI](.github/workflows/ci.yml) runs `npm ci` and `npm test` with Node.js 22 on pushes to main and pull requests targeting main. The [rendering tests](test/imagens.test.js) check local resources, HTTP status, PNG type and dimensions, and sprite compatibility. They do not check remote avatars, every event and parameter combination, or the Vercel deployment or WhatsApp integration at runtime.
 

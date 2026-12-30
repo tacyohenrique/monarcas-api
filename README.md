@@ -64,7 +64,7 @@ Os cartões podem ser armazenados em cache pelo serviço. Use exemplos fictício
 
 A Vercel encaminha as rotas `/api/` para `api/index.js` conforme [vercel.json](vercel.json). A importação do módulo exporta o aplicativo Express sem abrir uma porta; `npm start` inicia apenas o servidor local.
 
-O bot atualmente referencia `monarcas-api-x9yn.vercel.app` nos comandos de perfil e testes visuais, e `monarcas-api.vercel.app` no motor de batalha e dungeon. Ao alterar o endereço de implantação, confira qual projeto a integração deve usar antes de modificar os consumidores.
+O bot atualmente referencia `monarcas-api-x9yn.vercel.app` nos comandos de perfil e testes visuais, e `monarcas-api.vercel.app` no motor de batalha e dungeon. O endereço canônico definido pelo mantenedor é `https://monarcas-api.vercel.app`. O domínio com sufixo permanece em uso pelos consumidores legados até uma migração validada; esta documentação não altera a configuração em execução.
 
 O [CI](.github/workflows/ci.yml) roda `npm ci` e `npm test` com Node.js 22 em pushes para a main e pull requests com destino à main. Os [testes de renderização](test/imagens.test.js) verificam recursos locais, status HTTP, tipo e dimensões do PNG e compatibilidade de sprites. Eles não verificam avatares remotos, todos os eventos e combinações de parâmetros, nem o funcionamento da implantação na Vercel ou do WhatsApp.
 
