@@ -1,0 +1,16 @@
+node_modules/
+.env*
+!.env.example
+.vercel/
+logs/
+*.log
+coverage/
+.cache/
+cache/
+.npm/
+tmp/
+temp/
+*.tmp
+test-results/
+playwright-report/
+.DS_Store
