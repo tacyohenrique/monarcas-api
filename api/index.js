@@ -38,9 +38,17 @@ async function getCachedImage(imgName) {
 // ==========================================
 // 👤 ROTA 1: PERFIL (LAYOUT AJUSTADO)
 // ==========================================
+// Apenas as 16 classes jogáveis e o sprite padrão podem representar um herói.
+// Monstros e eventos continuam disponíveis para suas próprias funções visuais.
+const CLASSES_COM_ARTE = new Set([
+    'guerreiro', 'mago', 'ladino', 'clerigo', 'necromante', 'paladino', 'berserker',
+    'arquimago', 'ilusionista', 'assassino', 'cacador', 'sacerdote', 'inquisidor',
+    'lich', 'lorde_ossos', 'princesa', 'campones'
+]);
 async function spriteClasse(classe) {
-    const nome = String(classe || 'campones').toLowerCase();
-    if (/^[a-z_]+$/.test(nome)) {
+    const normalizada = String(classe || 'campones').toLowerCase();
+    const nome = normalizada === 'lordedosossos' ? 'lorde_ossos' : normalizada;
+    if (CLASSES_COM_ARTE.has(nome)) {
         const sprite = await getCachedImage(nome + '.png');
         if (sprite) return sprite;
     }
