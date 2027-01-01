@@ -22,5 +22,8 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      # Check the locked runtime graph before running native install scripts.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm ci
+      - run: npm run check:syntax
       - run: npm test

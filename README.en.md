@@ -9,7 +9,9 @@ Image rendering service for [MonarcasBot](https://github.com/tacyohenrique/Monar
 Use Node.js 22, the version tested in CI. Install the dependencies and start the server:
 
 ```bash
+npm audit --omit=dev --audit-level=high
 npm ci
+npm run check:syntax
 npm test
 npm start
 ```
@@ -53,6 +55,7 @@ Combat card or dungeon scene.
 | `hpmonstro`, `maxhpmonstro` | Enemy's current and maximum health. |
 | `local`, `nomeinimigo` | Setting (`dungeon` or `torre`, among the maps), optional enemy name. |
 | `pet` | Optional companion artwork identifier. |
+| `arte` | `arte=1` with known public identifiers requests the scene and sprites for local HUD composition. Legacy requests with individual fields stay private. Other values and use on the profile endpoint are invalid. |
 
 The `entrada`, `bau`, `armadilha`, `corredor` and `vazio` events are scenes rather than battles. A setting with missing artwork falls back to the forest, while an enemy with missing artwork falls back to the goblin sprite.
 
@@ -66,9 +69,9 @@ Only non-personal cards using known image identifiers are cacheable. See the saf
 
 Vercel routes `/` and `/api/` requests to `api/index.js` according to [vercel.json](vercel.json). Importing the module exports the Express app without opening a port; `npm start` starts the local server only.
 
-The bot currently references `monarcas-api-x9yn.vercel.app` in profile and visual test commands, and `monarcas-api.vercel.app` in the battle and dungeon engine. The canonical address chosen by the maintainer is `https://monarcas-api.vercel.app`. The suffixed domain remains in use by legacy consumers until a validated migration; this documentation does not change the running configuration.
+The [TH consumer](https://github.com/tacyohenrique/MonarcasBot/blob/f16a1db382a8415eaf7c694b5bf98361cddf1075/src/engine/cena-batalha.js) sends public battle identifiers only and overlays names and stat bars locally. Preview commands use fictional examples. The default API origin is `https://monarcas-api.vercel.app`, configurable via `MONARCAS_API_BASE_URL` ([source](https://github.com/tacyohenrique/MonarcasBot/blob/f16a1db382a8415eaf7c694b5bf98361cddf1075/src/config.js)); this does not verify any production setting.
 
-[CI](.github/workflows/ci.yml) runs `npm ci` and `npm test` with Node.js 22 on pushes to main and pull requests targeting main. The [rendering tests](test/imagens.test.js) check local resources, HTTP status, PNG type and dimensions, and sprite compatibility. Contract tests cover fake avatar DNS/transport, validation, public/private cache and six 360-pixel battles. They do not call real avatars or verify deployment/WhatsApp at runtime.
+[CI](.github/workflows/ci.yml) requires a production lockfile audit (fails on high/critical advisories), a clean install, syntax checks and tests with Node.js 22 on pushes to main and pull requests targeting main. The [rendering tests](test/imagens.test.js) check local resources, HTTP status, PNG type and dimensions, and sprite compatibility. Contract tests cover fake avatar DNS/transport, validation, public/private cache and six 360-pixel battles. They do not call real avatars or verify deployment/WhatsApp at runtime.
 
 When updating characters, include the resources in `api/assets/`, run the tests and inspect the locally generated cards before publishing.
 
@@ -76,4 +79,4 @@ When updating characters, include the resources in `api/assets/`, run the tests 
 
 ## Image and avatar safeguards
 
-Battle accepts `mp`, `maxmp`, optional `nomeinimigo`, and `local=torre&monstro=guardiao_torre`. HP/MP bars show numeric values; long names are measured and truncated. Only known public image identifiers without player names, individual statistics or avatars are cached for 60 seconds (bounded in-memory cache). Other requests are `private, no-store`. Avatars are restricted to HTTPS exact hosts `pps.whatsapp.net` and `i.imgur.com`, pinned validated public IPv4 over TLS, no redirects, at most 1 MiB, approximately 3 seconds for DNS/download, PNG/JPEG up to 1024 pixels per side. Invalid URLs are rejected; unavailable permitted avatars are omitted. Do not put private information or credentials in URLs. Synthetic tests exercise fake DNS/transport and six 360-pixel fight cards, not real remote avatars or deployment. See the [asset provenance inventory](api/assets/CREDITOS.md); legacy rights remain unverified.
+Battle accepts `mp`, `maxmp`, optional `nomeinimigo`, and `local=torre&monstro=guardiao_torre`. HP/MP bars show numeric values; long names are measured and truncated. Only known public image identifiers without player names, individual statistics or avatars are cached for 60 seconds (bounded in-memory cache). Other requests are `private, no-store`. Avatars are restricted to HTTPS exact hosts `pps.whatsapp.net` and `i.imgur.com`, pinned validated public IPv4 over TLS, no redirects, at most 1 MiB, approximately 3 seconds for DNS/download, PNG/JPEG up to 1024 pixels per side. At most four optional avatar loads may be active per process, with no queue; when full the card is rendered without its avatar. This is neither a shared multi-instance rate limit nor a per-minute quota. Invalid URLs are rejected; unavailable permitted avatars are omitted. Do not put private information or credentials in URLs. Synthetic tests exercise fake DNS/transport and six 360-pixel fight cards, not real remote avatars or deployment. See the [asset provenance inventory](api/assets/CREDITOS.md); legacy rights remain unverified.
