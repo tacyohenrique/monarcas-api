@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const { existsSync } = require('node:fs');
 const path = require('node:path');
 const app = require('../api');
+const { emblemaOriginal } = require('../lib/artes');
 const asset = nome => path.join(__dirname, '../api/assets', nome);
 const hash = dados => createHash('sha256').update(dados).digest('hex');
 const regiao = (ctx, x, y) => hash(Buffer.from(ctx.getImageData(x, y, 150, 150).data));
@@ -37,7 +38,7 @@ test('renderiza os cartões em PNG usando os recursos locais', async t => {
     const sprites = new Map();
     const novos = new Set(['paladino','berserker','ilusionista','assassino','cacador','sacerdote','inquisidor','campones']);
     for (const classe of classes) {
-        const sprite = await loadImage(asset(classe + '.png'));
+        const sprite = novos.has(classe) ? await loadImage(asset(classe + '.png')) : emblemaOriginal(classe + '.png');
         sprites.set(classe, sprite);
         if (novos.has(classe)) {
             assert.equal(sprite.width, 320, classe);
@@ -70,7 +71,7 @@ test('renderiza os cartões em PNG usando os recursos locais', async t => {
         });
     }
     // HTTP 200 pode ocultar um sprite ausente: compare os pixels realmente desenhados com cada asset.
-    const fundo = await loadImage(asset('floresta.jpg'));
+    const fundo = emblemaOriginal('floresta.jpg');
     const perfil = new Map(), batalha = new Map();
     for (const classe of classes) {
         const p = await hashSpriteDoCartao(imagens.get('teste?nome=Lua&classe=' + classe), 420, 190);

@@ -61,7 +61,7 @@ Os eventos `entrada`, `bau`, `armadilha`, `corredor` e `vazio` são cenas, não 
 
 ## Artes e integração
 
-As duas rotas procuram recursos em `api/assets/`. Classes desconhecidas usam o sprite de camponês; o identificador antigo `lordedosossos` permanece compatível com `lorde_ossos`. Veja os [créditos das artes](api/assets/CREDITOS.md). As artes legadas de origem/licença não verificadas permanecem nos bytes e caminhos da base; otimização física e substituição aguardam confirmação de direitos.
+As rotas usam dez PNGs documentados e desenham 34 substitutos procedurais. Classes desconhecidas usam o camponês; `lordedosossos` continua sendo alias de `lorde_ossos`. Os [créditos](api/assets/CREDITOS.md) distinguem procedência declarada, licença comprovada da fonte e os hashes dos originais retirados desta árvore.
 
 Somente cartões gerados com identificadores públicos conhecidos, sem nome, dados numéricos individuais ou avatar, usam cache público por 60 s e cache de memória limitado. Outros pedidos recebem `Cache-Control: private, no-store`. O avatar não fica nesse cache: só HTTPS e hosts exatos permitidos; conexão com IPv4 público validado e fixado por DNS/TLS, sem redirecionamentos, limite de 1 MiB, aproximadamente 3 s para DNS/download e PNG/JPEG de até 1024 px por lado. Avatares inválidos não são solicitados; falhas de um destino permitido deixam o cartão sem avatar. Evite dados pessoais e credenciais nas URLs: registros da plataforma de hospedagem não são controlados por esta API. Há no máximo quatro carregamentos de avatar simultâneos por processo, sem fila; se todos estiverem ocupados, o cartão continua sem o avatar. Isso não é um limite compartilhado entre instâncias nem uma cota de requisições por minuto.
 

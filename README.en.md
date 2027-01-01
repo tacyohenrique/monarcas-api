@@ -61,7 +61,7 @@ The `entrada`, `bau`, `armadilha`, `corredor` and `vazio` events are scenes rath
 
 ## Artwork and integration
 
-Both endpoints look for resources in `api/assets/`. Unknown classes use the peasant sprite; the old `lordedosossos` identifier remains compatible with `lorde_ossos`. See the [artwork credits](api/assets/CREDITOS.md). Legacy artwork with unverified provenance or rights retains the exact bytes and paths from the base; file optimization and replacement await rights confirmation.
+The endpoints use ten documented PNGs and draw 34 procedural replacements. Unknown classes use the peasant; `lordedosossos` remains an alias of `lorde_ossos`. The [artwork credits](api/assets/CREDITOS.md) distinguish recorded provenance, the verified font license, and the hashes of originals removed from this tree.
 
 Only non-personal cards using known image identifiers are cacheable. See the safeguards below. Use fictional examples and only images you are authorized to share.
 
