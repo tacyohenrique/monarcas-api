@@ -61,6 +61,9 @@ test('TH: os 17 cartões públicos têm sprite distinto, sem HUD do servidor ou 
     assert.equal(privada.cache, 'BYPASS');
     assert.match(privada.control, /private.*no-store/);
     assert.notEqual(privada.hash, normal.hash);
+    // Clientes antigos que enviam dados particulares junto do marcador não viram
+    // cache público nem recebem uma cena sem os campos que pediram.
+    assert.deepEqual(await get(pub + '&arte=1&nome=PessoaDeTeste&hp=17'), privada);
     assert.deepEqual(await get(pub + '&arte=1'), arte, 'o cartão privado não polui arte');
     assert.deepEqual(await get(pub), { ...normal, cache: 'HIT' }, 'nem a cena normal');
 });
