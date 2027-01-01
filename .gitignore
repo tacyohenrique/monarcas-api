@@ -14,3 +14,6 @@ temp/
 test-results/
 playwright-report/
 .DS_Store
+
+# Never stage the original art locally kept aside for provenance review.
+quarentena/

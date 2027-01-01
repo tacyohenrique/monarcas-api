@@ -2,7 +2,9 @@ const express = require('express');
 const { createCanvas, registerFont, loadImage } = require('canvas');
 const path = require('node:path');
 const fs = require('node:fs');
-const { validarParametros, ParametroInvalido, CLASSES_COM_ARTE, EVENTOS, FUNDOS, PETS, alvoConhecido } = require('../lib/parametros');
+const { validarParametros, ParametroInvalido, EVENTOS, FUNDOS, PETS, alvoConhecido } = require('../lib/parametros');
+const { origemArte, emblemaOriginal } = require('../lib/artes');
+const {classeCanonica,classeConhecida,CLASSE_PADRAO}=require('../lib/classes');
 const { carregarAvatar } = require('../lib/avatar');
 const { textoAjustado } = require('../lib/texto');
 const app = express();
@@ -16,17 +18,21 @@ catch { console.warn('Fonte interna indisponível.'); }
 // Somente artes locais; jamais URLs recebidas do usuário.
 const imageCache=new Map();
 async function getCachedImage(nome){
-    if(nome==='lordedosossos.png')nome='lorde_ossos.png';
-    if(!/^[a-z0-9_]+\.(png|jpg)$/.test(nome))return null;
+    if(nome.endsWith('.png'))nome=classeCanonica(nome.slice(0,-4))+'.png';
+    const origem=origemArte(nome);
+    if(!origem)return null;
     if(imageCache.has(nome))return imageCache.get(nome);
+    if(origem==='procedural'){
+        const imagem=emblemaOriginal(nome);imageCache.set(nome,imagem);return imagem;
+    }
     const arquivo=path.join(__dirname,'assets',nome);
     if(!fs.existsSync(arquivo))return null;
     try{const imagem=await loadImage(arquivo);imageCache.set(nome,imagem);return imagem;}catch{return null;}
 }
 async function spriteClasse(classe){
-    const nome=classe==='lordedosossos'?'lorde_ossos':classe;
-    if(CLASSES_COM_ARTE.has(nome)){const sprite=await getCachedImage(nome+'.png');if(sprite)return sprite;}
-    return getCachedImage('campones.png');
+    const nome=classeCanonica(classe);
+    if(classeConhecida(nome)){const sprite=await getCachedImage(nome+'.png');if(sprite)return sprite;}
+    return getCachedImage(CLASSE_PADRAO+'.png');
 }
 
 function texto(ctx,valor,x,y,maximo,fonte,cor='#fff'){
@@ -85,20 +91,22 @@ async function renderBatalha(p){
         if(['bau','armadilha'].includes(p.monstro)&&alvo)ctx.drawImage(alvo,225,200,150,150);
         if(petNome){const pet=await getCachedImage(`${petNome}.png`);if(pet)ctx.drawImage(pet,250,300,80,80);}
     }else{
-        // Contraste sem cobrir as regiões de desenho dos sprites.
-        painel(ctx,25,18,550,40);
-        texto(ctx,p.local==='torre'?'TORRE · BATALHA':'BATALHA',40,45,515,'16px "RetroFont", sans-serif','#ffe083');
-        painel(ctx,35,111,180,88);painel(ctx,385,111,180,88);
-        texto(ctx,p.nome,45,133,160,'12px "RetroFont", sans-serif');
-        texto(ctx,p.nomeinimigo||p.monstro.toUpperCase(),395,133,160,'12px "RetroFont", sans-serif');
-        barra(ctx,{x:45,y:142,w:160,h:24,valor:p.hp,max:p.maxhp,cor:'#14784d',rotulo:'HP'});
-        barra(ctx,{x:45,y:172,w:160,h:24,valor:p.mp,max:p.maxmp,cor:'#1769b1',rotulo:'MP'});
-        barra(ctx,{x:395,y:142,w:160,h:24,valor:p.hpmonstro,max:p.maxhpmonstro,cor:'#9c3e3b',rotulo:'HP'});
+        if(!p.soArte){
+            // Contraste sem cobrir as regiões de desenho dos sprites.
+            painel(ctx,25,18,550,40);
+            texto(ctx,p.local==='torre'?'TORRE · BATALHA':'BATALHA',40,45,515,'16px "RetroFont", sans-serif','#ffe083');
+            painel(ctx,35,111,180,88);painel(ctx,385,111,180,88);
+            texto(ctx,p.nome,45,133,160,'12px "RetroFont", sans-serif');
+            texto(ctx,p.nomeinimigo||p.monstro.toUpperCase(),395,133,160,'12px "RetroFont", sans-serif');
+            barra(ctx,{x:45,y:142,w:160,h:24,valor:p.hp,max:p.maxhp,cor:'#14784d',rotulo:'HP'});
+            barra(ctx,{x:45,y:172,w:160,h:24,valor:p.mp,max:p.maxmp,cor:'#1769b1',rotulo:'MP'});
+            barra(ctx,{x:395,y:142,w:160,h:24,valor:p.hpmonstro,max:p.maxhpmonstro,cor:'#9c3e3b',rotulo:'HP'});
+        }
         const jogador=await spriteClasse(p.classe);
         if(jogador)ctx.drawImage(jogador,50,200,150,150);
         if(petNome){const pet=await getCachedImage(`${petNome}.png`);if(pet)ctx.drawImage(pet,130,280,80,80);}
         if(alvo)ctx.drawImage(alvo,400,200,150,150);
-        painel(ctx,249,220,102,46);texto(ctx,'VS',269,251,62,'24px "RetroFont", sans-serif','#ffd700');
+        if(!p.soArte){painel(ctx,249,220,102,46);texto(ctx,'VS',269,251,62,'24px "RetroFont", sans-serif','#ffd700');}
     }
     return canvas.toBuffer('image/png');
 }

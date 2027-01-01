@@ -8,5 +8,11 @@
       "source": "/api/(.*)",
       "destination": "/api/index.js"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "chore/monarcas-api-preview-guard-20270101": false
+    }
+  }
 }
