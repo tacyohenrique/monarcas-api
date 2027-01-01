@@ -17,6 +17,18 @@ test('MB054: homepage, parâmetros inválidos curtos, cache público e bypass de
  assert.equal(validarParametros({pfp:'https://pps.whatsapp.net/fixture.png'},'perfil').publico,false);
 });
 
+test('MB-053: marcador arte=1 do bot é aceito só na batalha e continua cacheável',async t=>{
+ const base=await servidor(t);
+ const resposta=await fetch(base+'/api/batalha?classe=guerreiro&monstro=goblin&local=dungeon&arte=1');
+ assert.equal(resposta.status,200);
+ assert.match(resposta.headers.get('content-type'),/^image\/png/);
+ assert.match(resposta.headers.get('cache-control'),/public/);
+ for(const rota of ['/api/batalha?arte=0','/api/batalha?arte=true','/api/teste?arte=1']){
+  const invalida=await fetch(base+rota);
+  assert.equal(invalida.status,400,rota);
+ }
+});
+
 test('MB054: avatar só HTTPS/domínios permitidos; DNS pin, redirect, tamanho e timeout sem rede',async()=>{
  for(const url of ['http://pps.whatsapp.net/a','https://example.invalid/a','https://pps.whatsapp.net.example.invalid/a','https://user:pass@pps.whatsapp.net/a','https://pps.whatsapp.net:444/a','https://pps.whatsapp.net/a#b'])assert.throws(()=>validarUrlAvatar(url));
  for(const ip of ['127.0.0.1','10.0.0.2','172.16.0.1','192.168.0.1','169.254.1.1','100.64.0.1','224.1.1.1','::1','192.0.2.1'])assert.equal(ipv4Publico(ip),false);
