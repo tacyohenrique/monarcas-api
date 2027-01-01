@@ -64,3 +64,34 @@ test('TH: os 17 cartões públicos têm sprite distinto, sem HUD do servidor ou 
     assert.deepEqual(await get(pub + '&arte=1'), arte, 'o cartão privado não polui arte');
     assert.deepEqual(await get(pub), { ...normal, cache: 'HIT' }, 'nem a cena normal');
 });
+
+test('seis batalhas a 360 px mantêm nomes acentuados e valores numéricos de HP/MP visíveis', async t => {
+    const url = await local(t);
+    const cenas = [
+        ['mago', 'slime', 'floresta'], ['guerreiro', 'troll', 'caverna'],
+        ['necromante', 'dragao_bebe', 'vulcao'], ['clerigo', 'sombra', 'abismo'],
+        ['paladino', 'guardiao_torre', 'torre'], ['lorde_ossos', 'rei_lich', 'dungeon']
+    ];
+    for (const [classe, monstro, local] of cenas) {
+        const ler = async alterado => {
+            const params = new URLSearchParams({ classe, monstro, local, nome: alterado ? 'Álvaro' : 'Alvaro',
+                nomeinimigo: alterado ? 'Íris' : 'Iris', hp: alterado ? '21' : '42', maxhp: alterado ? '42' : '84',
+                mp: alterado ? '9' : '19', maxmp: alterado ? '18' : '38',
+                hpmonstro: alterado ? '25' : '49', maxhpmonstro: alterado ? '50' : '98' });
+            const r = await fetch(url + params);
+            assert.equal(r.status, 200);
+            assert.match(r.headers.get('cache-control'), /private.*no-store/);
+            const ctx = createCanvas(360, 240).getContext('2d');
+            ctx.drawImage(await loadImage(Buffer.from(await r.arrayBuffer())), 0, 0, 360, 240);
+            return (x, y, w, h) => hash(ctx.getImageData(x, y, w, h).data);
+        };
+        const a = await ler(false), b = await ler(true);
+        // Barras com a mesma proporção: mudar apenas o número desenhado deve afetar o recorte.
+        for (const [elemento, box] of [
+            ['herói', [24, 70, 108, 12]], ['inimigo', [232, 70, 108, 12]],
+            ['HP do herói', [29, 86, 92, 12]], ['MP do herói', [29, 104, 92, 12]],
+            ['HP do inimigo', [239, 86, 92, 12]]
+        ]) assert.notEqual(a(...box), b(...box), local + ' não diferencia ' + elemento + ' a 360 px');
+        assert.equal(a(30, 120, 90, 90), b(30, 120, 90, 90), 'HUD não altera o sprite ' + classe);
+    }
+});
